@@ -260,9 +260,12 @@ function show_win_screen() {
     setTimeout(() => winTitle.style.opacity = 1, 100);
     setTimeout(() => winSub.style.opacity = 1, 300);
 
-    popperSound.currentTime = 0;
-    popperSound.volume = 0.6;
-    popperSound.play().catch(() => {});
+    try {
+        popperSound.currentTime = 0;
+        popperSound.volume = 0.6;
+        const p = popperSound.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (_) {}
     launchConfetti();
 }
 

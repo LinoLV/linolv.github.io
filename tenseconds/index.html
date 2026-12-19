@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stop exactly at 10 seconds</title>
+<link rel="icon" href="../icon.png">
+<meta property="og:image" content="../icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
@@ -311,11 +313,11 @@
 
 <audio id="popperSound" src="https://sfxmint.com/dl/party-popper-01.mp3" preload="auto"></audio>
 
-<a class="home-link" href="https://linolv.github.io" aria-label="Go to linolv.github.io">
+<a class="home-link" href="../" aria-label="Go to main page">
   <img src="../icon.png" alt="Home">
 </a>
 
-<a class="more-link" href="https://linolv.github.io" title="More games">More Games</a>
+<a class="more-link" href="../" title="More games">More Games</a>
 
 <main>
   <h1>Stop exactly at 10 seconds</h1>
@@ -429,9 +431,12 @@
   const CONFETTI_COLORS = ['#00FF00', '#CCFF00', '#00FFFF', '#FF00FF', '#FFD700', '#FF5555', '#FFFFFF', '#7CFFB2'];
 
   function playPartyPopper() {
-    popperSound.currentTime = 0;
-    popperSound.volume = 0.6;
-    popperSound.play().catch(function () {});
+    try {
+      popperSound.currentTime = 0;
+      popperSound.volume = 0.6;
+      var p = popperSound.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    } catch (_) {}
     launchConfetti();
   }
 
