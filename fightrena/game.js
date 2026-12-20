@@ -469,7 +469,7 @@
       ovStats.hidden = false;
       ovBtn.textContent = 'RESUME';
     } else {
-      ovSub.textContent = 'You fell on wave ' + Math.max(1, G.wave) + '. The arena is still hungry.';
+      ovSub.textContent = 'You fell on wave ' + Math.max(1, G.wave) + '.';
       stWave.textContent = Math.max(1, G.wave);
       stKills.textContent = G.kills;
       stScore.textContent = G.score;
@@ -1634,6 +1634,11 @@
     var x = c.getContext('2d');
     if (!x) return;
 
+    // Rounded corners for the result card.
+    x.save();
+    roundRect(x, 0, 0, c.width, c.height, 56);
+    x.clip();
+
     var bg = x.createLinearGradient(0, 0, 0, c.height);
     bg.addColorStop(0, '#0d160f');
     bg.addColorStop(1, '#04060a');
@@ -1654,16 +1659,16 @@
     x.textBaseline = 'middle';
 
     x.fillStyle = '#76C922';
-    x.font = '700 30px "Aldo the Apache", Roboto, Arial, sans-serif';
+    x.font = '700 30px Roboto, Arial, sans-serif';
     x.fillText('LINO LV · MINI GAME', 500, 120);
 
     x.fillStyle = '#f2f8e9';
-    x.font = '700 132px "Aldo the Apache", Roboto, Arial, sans-serif';
+    x.font = '132px "Aldo the Apache", Roboto, Arial, sans-serif';
     x.fillText('FIGHTRENA', 500, 245);
 
     x.fillStyle = '#aeb9c6';
-    x.font = '400 38px "Aldo the Apache", Roboto, Arial, sans-serif';
-    x.fillText('You fell on wave ' + wave + '. The arena is still hungry.', 500, 350);
+    x.font = '400 38px Roboto, Arial, sans-serif';
+    x.fillText('You fell on wave ' + wave + '.', 500, 350);
 
     var stats = [
       { label: 'WAVE', value: String(wave) },
@@ -1684,17 +1689,18 @@
       x.stroke();
 
       x.fillStyle = '#ffffff';
-      x.font = '700 92px "Aldo the Apache", Roboto, Arial, sans-serif';
+      x.font = '92px "Aldo the Apache", Roboto, Arial, sans-serif';
       x.fillText(stats[i].value, bx + boxW / 2, by + 100);
 
       x.fillStyle = '#8a97a6';
-      x.font = '700 26px "Aldo the Apache", Roboto, Arial, sans-serif';
+      x.font = '700 26px Roboto, Arial, sans-serif';
       x.fillText(stats[i].label, bx + boxW / 2, by + 185);
     }
 
     x.fillStyle = '#9CFF2E';
-    x.font = '700 40px "Aldo the Apache", Roboto, Arial, sans-serif';
+    x.font = '700 40px Roboto, Arial, sans-serif';
     x.fillText('Play here: https://linolv.github.io/', 500, c.height - 150);
+    x.restore();
 
     var filename = 'fightrena-wave-' + wave + '-score-' + G.score + '.png';
     var shareText = 'Play here: https://linolv.github.io/';
@@ -1743,8 +1749,8 @@
     // Wait for the Aldo the Apache font so the card uses the site font.
     if (document.fonts && document.fonts.load) {
       Promise.all([
-        document.fonts.load('700 132px "Aldo the Apache"'),
-        document.fonts.load('400 38px "Aldo the Apache"')
+        document.fonts.load('132px "Aldo the Apache"'),
+        document.fonts.load('92px "Aldo the Apache"')
       ]).catch(function () {}).then(finishCanvas);
     } else {
       finishCanvas();
