@@ -1,12 +1,16 @@
 # **[LinoLV.github.io](https://linolv.github.io)**
 A collection of fun, interactive, and creative mini-games built for the web.
 Explore the projects below and have fun playing!
+All games are supported for PCs and touch screen devices like mobile phones.
 
 ## 🎮 Projects
 
 ### [🪐 Particle Field](https://linolv.github.io/particle-field)
 - A game where you match the colored particles to its matching colored rings using attract/repel powers (based on the level)!
 - Match all the particles with their corresponding rings to win!
+
+### [🤺 Fightrena](https://linolv.github.io/fightrena)
+- A 3d game where you fight with bots (has levels).
 
 ### [🔐 Password Game](https://linolv.github.io/passwordgame)
 - A creative puzzle game where your goal is to create a password by following a set of on-screen instructions.
