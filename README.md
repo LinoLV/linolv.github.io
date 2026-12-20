@@ -1,6 +1,9 @@
 # **[LinoLV.github.io](https://linolv.github.io)**
 A collection of fun, interactive, and creative mini-games built for the web.
 Explore the projects below and have fun playing!
+<p align="center">
+  <img src="./screenshot.png" alt="Project Screenshot" width="400">
+</p>
 All games are supported for PCs and touch screen devices like mobile phones.
 
 ## 🎮 Projects
