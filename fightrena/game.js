@@ -1232,7 +1232,8 @@
       var hr = 1.0 + (0.62 - 1.0) * ratio;
       var hg = 0.35 + (1.0 - 0.35) * ratio;
       var hb = 0.25 + (0.28 - 0.25) * ratio;
-      composeModel(_a, ox, 0, 0, 0, 0, 0, Math.max(0.001, w), 0.075, 0.02);
+      // keep the fill in front of the track so the two faces never z-fight
+      composeModel(_a, ox, 0, 0.025, 0, 0, 0, Math.max(0.001, w), 0.075, 0.02);
       m4mul(_b, bb, _a);
       drawBox(_b, hr, hg, hb, 0.95);
     }
@@ -1542,12 +1543,73 @@
     G.touchMode = true;
     body.classList.add('touch');
   }
+  /* ------------------------- mobile fullscreen + landscape ------------------------- */
+  // Only for touch devices. Browsers need a user gesture, so this runs on
+  // the first touch and on PLAY.
+  function isTouchDevice() {
+    return G.touchMode ||
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+      (navigator.maxTouchPoints || 0) > 0;
+  }
+
+  // True while the browser can lock the screen to landscape (Android Chrome).
+  // iOS Safari and most in-app browsers have no orientation lock.
+  var orientationLockAvailable =
+    !!((screen.orientation && typeof screen.orientation.lock === 'function') ||
+       typeof screen.lockOrientation === 'function');
+
+  function updateRotateHint() {
+    var portrait = window.innerHeight > window.innerWidth;
+    body.classList.toggle('show-rotate', isTouchDevice() && portrait && !orientationLockAvailable);
+  }
+
+  function enterMobileFullscreen() {
+    if (!isTouchDevice()) return;
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+
+    function lockLandscape() {
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          var lp = screen.orientation.lock('landscape');
+          if (lp && lp.then) {
+            lp.then(function () {
+              orientationLockAvailable = true;
+              updateRotateHint();
+            }, function () {
+              orientationLockAvailable = false;
+              updateRotateHint();
+            });
+          }
+        } else if (screen.lockOrientation) {
+          screen.lockOrientation('landscape');
+        } else {
+          orientationLockAvailable = false;
+        }
+      } catch (e) { orientationLockAvailable = false; }
+      updateRotateHint();
+    }
+
+    var el = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen ||
+              el.mozRequestFullScreen || el.msRequestFullscreen;
+    if (!req) { lockLandscape(); return; }
+    var p = null;
+    try { p = req.call(el); } catch (e) { p = null; }
+    if (p && p.then) p.then(lockLandscape, lockLandscape);
+    else lockLandscape();
+  }
+
   window.addEventListener('touchstart', function () {
     if (!G.touchMode) {
       G.touchMode = true;
       body.classList.add('touch');
     }
+    updateRotateHint();
   }, { capture: true, passive: true });
+
+  window.addEventListener('resize', updateRotateHint);
+  window.addEventListener('orientationchange', updateRotateHint);
+  updateRotateHint();
 
   /* ------------------------- share result ------------------------- */
   function roundRect(ctx, x, y, w, h, r) {
@@ -1592,15 +1654,15 @@
     x.textBaseline = 'middle';
 
     x.fillStyle = '#76C922';
-    x.font = '700 30px Roboto, Arial, sans-serif';
+    x.font = '700 30px "Aldo the Apache", Roboto, Arial, sans-serif';
     x.fillText('LINO LV · MINI GAME', 500, 120);
 
     x.fillStyle = '#f2f8e9';
-    x.font = '700 132px Roboto, Arial, sans-serif';
+    x.font = '700 132px "Aldo the Apache", Roboto, Arial, sans-serif';
     x.fillText('FIGHTRENA', 500, 245);
 
     x.fillStyle = '#aeb9c6';
-    x.font = '400 38px Roboto, Arial, sans-serif';
+    x.font = '400 38px "Aldo the Apache", Roboto, Arial, sans-serif';
     x.fillText('You fell on wave ' + wave + '. The arena is still hungry.', 500, 350);
 
     var stats = [
@@ -1622,19 +1684,20 @@
       x.stroke();
 
       x.fillStyle = '#ffffff';
-      x.font = '700 92px Roboto, Arial, sans-serif';
+      x.font = '700 92px "Aldo the Apache", Roboto, Arial, sans-serif';
       x.fillText(stats[i].value, bx + boxW / 2, by + 100);
 
       x.fillStyle = '#8a97a6';
-      x.font = '700 26px Roboto, Arial, sans-serif';
+      x.font = '700 26px "Aldo the Apache", Roboto, Arial, sans-serif';
       x.fillText(stats[i].label, bx + boxW / 2, by + 185);
     }
 
     x.fillStyle = '#9CFF2E';
-    x.font = '700 40px Roboto, Arial, sans-serif';
-    x.fillText('Play here: linolv.github.io', 500, c.height - 150);
+    x.font = '700 40px "Aldo the Apache", Roboto, Arial, sans-serif';
+    x.fillText('Play here: https://linolv.github.io/', 500, c.height - 150);
 
     var filename = 'fightrena-wave-' + wave + '-score-' + G.score + '.png';
+    var shareText = 'Play here: https://linolv.github.io/';
     function triggerDownload(url) {
       var a = document.createElement('a');
       a.href = url;
@@ -1643,21 +1706,55 @@
       a.click();
       document.body.removeChild(a);
     }
-    if (c.toBlob) {
-      c.toBlob(function (blob) {
-        if (!blob) return;
-        var url = URL.createObjectURL(blob);
-        triggerDownload(url);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-      }, 'image/png');
+    function finishCanvas() {
+      function fallbackDownload() {
+        if (c.toBlob) {
+          c.toBlob(function (blob) {
+            if (!blob) return;
+            var url = URL.createObjectURL(blob);
+            triggerDownload(url);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+          }, 'image/png');
+        } else {
+          triggerDownload(c.toDataURL('image/png'));
+        }
+      }
+      // Mobile: open the native share sheet (Android share menu, iOS share sheet).
+      if (isTouchDevice() && navigator.share && c.toBlob) {
+        c.toBlob(function (blob) {
+          if (!blob) { fallbackDownload(); return; }
+          var withFile = null;
+          try {
+            var file = new File([blob], filename, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              withFile = { files: [file], text: shareText, title: 'Fightrena' };
+            }
+          } catch (e) { withFile = null; }
+          var data = withFile || { text: shareText, title: 'Fightrena', url: shareText };
+          navigator.share(data).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            fallbackDownload();
+          });
+        }, 'image/png');
+      } else {
+        fallbackDownload();
+      }
+    }
+    // Wait for the Aldo the Apache font so the card uses the site font.
+    if (document.fonts && document.fonts.load) {
+      Promise.all([
+        document.fonts.load('700 132px "Aldo the Apache"'),
+        document.fonts.load('400 38px "Aldo the Apache"')
+      ]).catch(function () {}).then(finishCanvas);
     } else {
-      triggerDownload(c.toDataURL('image/png'));
+      finishCanvas();
     }
   }
 
   /* ------------------------- buttons ------------------------- */
   ovBtn.addEventListener('click', function () {
     initAudio();
+    enterMobileFullscreen();
     if (G.state === 'menu' || G.state === 'dead') startGame();
     else if (G.state === 'paused') resumeGame();
   });
