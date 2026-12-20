@@ -492,6 +492,67 @@ kbd {
   border-radius: 6px;
 }
 
+/* ---------- rotate hint (touch, portrait, no orientation lock) ---------- */
+#rotateHint {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  text-align: center;
+  pointer-events: none;
+  background: #04060a;
+}
+body.show-rotate #rotateHint { display: flex; }
+.rotInner { max-width: 32ch; }
+.rotPhone {
+  position: relative;
+  width: 58px;
+  height: 100px;
+  margin: 0 auto 26px;
+  border: 3px solid #9CFF2E;
+  border-radius: 12px;
+  box-shadow: 0 0 24px rgba(156, 255, 46, .35);
+  animation: rotPhone 2s ease-in-out infinite;
+}
+.rotPhone::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 18px;
+  height: 3px;
+  margin-left: -9px;
+  border-radius: 2px;
+  background: #9CFF2E;
+}
+@keyframes rotPhone {
+  0%, 18%  { transform: rotate(0deg); }
+  50%, 72% { transform: rotate(-90deg); }
+  100%     { transform: rotate(0deg); }
+}
+#rotateHint b {
+  display: block;
+  font-family: "Aldo the Apache", Roboto, sans-serif;
+  font-weight: 400;
+  font-size: 30px;
+  letter-spacing: .06em;
+  color: #eaffd2;
+  text-shadow: 0 0 24px rgba(156, 255, 46, .45);
+}
+#rotateHint span {
+  display: block;
+  margin-top: 10px;
+  font: 600 13px Roboto, sans-serif;
+  letter-spacing: .06em;
+  color: #aeb9c6;
+}
+@media (orientation: landscape) {
+  body.show-rotate #rotateHint { display: none; }
+}
+
 /* ---------- fallback ---------- */
 #nogl {
   position: fixed;
