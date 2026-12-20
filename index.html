@@ -17,7 +17,11 @@
 
 <main>
   <h1>Lino LV</h1>
+  <!-- Add new games first so the newest one shows at the top. -->
   <div class="tiles">
+    <a class="tile" href="fightrena/" aria-label="Fightrena">
+      <img src="fightrena.png" width="945" height="945" alt="">
+    </a>
     <a class="tile" href="particle-field/" aria-label="Particle Field">
       <img src="particle-field.png" width="945" height="945" alt="">
     </a>
@@ -63,6 +67,12 @@
       btn.setAttribute("aria-pressed", String(!light));
       btn.setAttribute("aria-label", light ? "Switch to light theme" : "Switch to dark theme");
     });
+
+    // Odd game counts use 3 columns; even counts use 4 (CSS handles small screens).
+    var tiles = document.querySelector(".tiles");
+    if (tiles) {
+      tiles.classList.toggle("odd", tiles.querySelectorAll(".tile").length % 2 === 1);
+    }
   })();
 </script>
 
