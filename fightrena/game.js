@@ -1653,21 +1653,25 @@
 
     x.strokeStyle = '#76C922';
     x.lineWidth = 6;
-    x.strokeRect(28, 28, c.width - 56, c.height - 56);
+    roundRect(x, 28, 28, c.width - 56, c.height - 56, 40);
+    x.stroke();
 
     x.textAlign = 'center';
     x.textBaseline = 'middle';
 
+    // Same font stack as the main website (system UI font, not Roboto).
+    var ui = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif';
+
     x.fillStyle = '#76C922';
-    x.font = '700 30px Roboto, Arial, sans-serif';
+    x.font = '700 30px ' + ui;
     x.fillText('LINO LV · MINI GAME', 500, 120);
 
     x.fillStyle = '#f2f8e9';
-    x.font = '132px "Aldo the Apache", Roboto, Arial, sans-serif';
+    x.font = '132px "Aldo the Apache", ' + ui;
     x.fillText('FIGHTRENA', 500, 245);
 
     x.fillStyle = '#aeb9c6';
-    x.font = '400 38px Roboto, Arial, sans-serif';
+    x.font = '700 38px ' + ui;
     x.fillText('You fell on wave ' + wave + '.', 500, 350);
 
     var stats = [
@@ -1689,16 +1693,16 @@
       x.stroke();
 
       x.fillStyle = '#ffffff';
-      x.font = '92px "Aldo the Apache", Roboto, Arial, sans-serif';
+      x.font = '92px "Aldo the Apache", ' + ui;
       x.fillText(stats[i].value, bx + boxW / 2, by + 100);
 
       x.fillStyle = '#8a97a6';
-      x.font = '700 26px Roboto, Arial, sans-serif';
+      x.font = '700 26px ' + ui;
       x.fillText(stats[i].label, bx + boxW / 2, by + 185);
     }
 
     x.fillStyle = '#9CFF2E';
-    x.font = '700 40px Roboto, Arial, sans-serif';
+    x.font = '700 40px ' + ui;
     x.fillText('Play here: https://linolv.github.io/', 500, c.height - 150);
     x.restore();
 
@@ -1746,7 +1750,7 @@
         fallbackDownload();
       }
     }
-    // Wait for the Aldo the Apache font so the card uses the site font.
+    // Wait for the site fonts so the card uses them on the first share too.
     if (document.fonts && document.fonts.load) {
       Promise.all([
         document.fonts.load('132px "Aldo the Apache"'),
