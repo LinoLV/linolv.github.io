@@ -1746,11 +1746,15 @@
         fallbackDownload();
       }
     }
-    // Wait for the Aldo the Apache font so the card uses the site font.
+    // Wait for the site fonts so the card uses them on the first share too.
     if (document.fonts && document.fonts.load) {
       Promise.all([
         document.fonts.load('132px "Aldo the Apache"'),
-        document.fonts.load('92px "Aldo the Apache"')
+        document.fonts.load('92px "Aldo the Apache"'),
+        document.fonts.load('700 30px Roboto'),
+        document.fonts.load('400 38px Roboto'),
+        document.fonts.load('700 26px Roboto'),
+        document.fonts.load('700 40px Roboto')
       ]).catch(function () {}).then(finishCanvas);
     } else {
       finishCanvas();
