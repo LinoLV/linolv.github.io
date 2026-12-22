@@ -1626,6 +1626,14 @@
     ctx.closePath();
   }
 
+  function siteRootUrl() {
+    try {
+      return new URL('../', window.location.href).href;
+    } catch (e) {
+      return window.location.origin + '/';
+    }
+  }
+
   function downloadScoreCard() {
     var wave = Math.max(1, G.wave);
     var c = document.createElement('canvas');
@@ -1703,11 +1711,12 @@
 
     x.fillStyle = '#9CFF2E';
     x.font = '700 40px ' + ui;
-    x.fillText('Play here: https://linolv.github.io/', 500, c.height - 150);
+    var playUrl = siteRootUrl();
+    x.fillText('Play here: ' + playUrl, 500, c.height - 150);
     x.restore();
 
     var filename = 'fightrena-wave-' + wave + '-score-' + G.score + '.png';
-    var shareText = 'Play here: https://linolv.github.io/';
+    var shareText = 'Play here: ' + playUrl;
     function triggerDownload(url) {
       var a = document.createElement('a');
       a.href = url;

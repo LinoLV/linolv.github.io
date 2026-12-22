@@ -131,6 +131,7 @@
   .pill {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     height: 46px;
     padding: 7px;
     border: 1px solid var(--pill-line);
@@ -148,7 +149,6 @@
   }
   .pill:hover,
   .pill:focus-visible {
-    transform: translateY(-2px);
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
   }
   .pill .label {
@@ -159,8 +159,6 @@
     overflow: hidden;
     white-space: nowrap;
     line-height: 1;
-    position: relative;
-    top: -1px;
     transition: max-width 0.3s ease, margin-left 0.3s ease, opacity 0.2s ease;
   }
   .pill:hover .label,
